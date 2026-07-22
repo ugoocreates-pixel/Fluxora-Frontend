@@ -69,7 +69,7 @@ describe("Out-of-band disconnect handling", () => {
       networkPassphrase: "Test SDF Network ; September 2015",
     });
 
-    let watchCallback: (state: { address: string; network: string }) => void = () => {};
+    let watchCallback: ((state: { address: string; network: string }) => void) | null = null;
     mockedWatchWalletChanges.mockImplementation(function MockWatchWalletChanges() {
       return {
         watch: vi.fn((cb) => {
@@ -93,12 +93,12 @@ describe("Out-of-band disconnect handling", () => {
       // "Start action" should be present
       expect(screen.getByText("Start action")).toBeInTheDocument();
       // Wait until the watcher has been instantiated and registered
-      expect(mockedWatchWalletChanges).toHaveBeenCalled();
+      expect(watchCallback).not.toBeNull();
     });
 
     // Simulate an out-of-band disconnect (e.g. extension locked)
     act(() => {
-      watchCallback({ address: "", network: "TESTNET" });
+      if (watchCallback) watchCallback({ address: "", network: "TESTNET" });
     });
 
     // Disconnected state: Connect Wallet button should appear

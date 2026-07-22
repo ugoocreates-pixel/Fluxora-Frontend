@@ -16,6 +16,15 @@ function renderHome() {
 }
 
 describe("Home canonical landing page", () => {
+  beforeEach(() => {
+    // Force the fallback (undefined) so sections load immediately
+    vi.stubGlobal("IntersectionObserver", undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("renders the hero immediately", () => {
     renderHome();
 
